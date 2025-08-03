@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🔥 منظف النصوص</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+      --fg: #ffffff;
+      --main: #ff004c;
+      --alt: #00c3ff;
+      --box: rgba(255,255,255,0.05);
+      --border: #444;
+    }
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      padding: 2rem 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 1rem;
+      color: var(--alt);
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px var(--alt);
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      max-width: 600px;
+      background: var(--box);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 1rem;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      backdrop-filter: blur(3px);
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--alt);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    button {
+      background: linear-gradient(145deg, var(--main), var(--alt));
+      border: none;
+      color: white;
+      padding: 0.7rem 1.4rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+      box-shadow: 0 0 8px var(--main);
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 12px var(--alt), 0 0 24px var(--main);
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    #resultBox {
+      width: 100%;
+      max-width: 600px;
+      background: var(--box);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 1rem;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      min-height: 100px;
+      backdrop-filter: blur(3px);
+    }
+    .popup {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--main);
+      color: #fff;
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 0 10px var(--alt);
+      display: none;
+      z-index: 999;
+      font-weight: bold;
+    }
+    .visible { display: block; }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: var(--box);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 2rem;
+      border-radius: 12px;
+      max-width: 90%;
+      max-height: 80%;
+      overflow-y: auto;
+      text-align: right;
+      box-shadow: 0 0 20px var(--main);
+    }
+    .modal-content h2 {
+      color: var(--alt);
+      margin-bottom: 1rem;
+    }
+    .close-btn {
+      margin-top: 1rem;
+      background: var(--alt);
+      color: #000;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    label {
+      display: block;
+      margin: 0.5rem 0 0.3rem;
+      font-weight: bold;
+    }
+    input[type="file"] {
+      background: none;
+      color: var(--alt);
+    }
+  </style>
+</head>
+<body>
+  <h1> منظف النصوص</h1>
+  <div class="popup" id="popup">تم</div>
+
+  <label> أدخل النص:</label>
+  <textarea id="textInput" rows="6"></textarea>
+
+  <label> الرموز المطلوب حذفها:</label>
+  <input type="text" id="symbols" placeholder="مثلاً: * @ #" />
+
+  <div class="row">
+    <button id="btnClean">تنظيف</button>
+    <button id="btnCopy">نسخ</button>
+    <button id="btnDownload">تحميل</button>
+    <button id="btnClear">مسح</button>
+    <button id="btnHelp">⁉️</button>
+    <input type="file" id="fileInput" accept=".txt" />
+  </div>
+
+  <div id="resultBox"></div>
+
+  <!-- النافذة المنبثقة للمعلومات -->
+  <div class="modal" id="infoModal">
+    <div class="modal-content">
+      <h2>!!<p>
+        هذا الموقع يساعدك على تنظيف النصوص من الرموز غير المرغوبة بسرعة وسهولة.<br><br>
+        🔹 اكتب أو الصق النص في الحقل العلوي.<br>
+        🔹 أدخل الرموز التي تريد حذفها (مثل: * أو @).<br>
+        🔹 عند الضغط على "تنظيف"، سيتم حذف الرموز الزائدة، والمسافات المتكررة، والنصوص مثل "الملف".<br>
+        🔹 يمكنك نسخ أو تحميل النص الناتج، أو مسحه بسهولة.<br>
+        🔹 لا شيء يُرسل للسيرفر — كل شيء يتم محليًا داخل المتصفح.<br><br>
+        💡 تم تطوير الموقع كليا بواسطة المطور Amjed.<br>
+        ✨ تم تطوير هذا الموقع خصيصًا لك لتوفير وقتك وجهدك.
+      </p>
+      <button class="close-btn" id="closeModal">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    const txt = document.getElementById("textInput"),
+          res = document.getElementById("resultBox"),
+          pop = document.getElementById("popup"),
+          fileInput = document.getElementById("fileInput"),
+          infoModal = document.getElementById("infoModal"),
+          closeModal = document.getElementById("closeModal"),
+          btnHelp = document.getElementById("btnHelp");
+
+    function show(msg) {
+      pop.textContent = msg;
+      pop.classList.add("visible");
+      setTimeout(() => pop.classList.remove("visible"), 2000);
+    }
+
+    function clean() {
+      const symbols = document.getElementById("symbols").value;
+      let text = txt.value;
+
+      if (symbols) {
+        const reg = new RegExp("[" + symbols.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&") + "]", "g");
+        text = text.replace(reg, "");
+      }
+
+      text = text.replace(/\s{2,}/g, " ").replace(/\n?الملف\s*$/g, "");
+      if (!text.trim()) return show("❌ لا يوجد نص");
+
+      res.textContent = text;
+      show("✅ تم التنظيف");
+    }
+
+    document.getElementById("btnClean").onclick = clean;
+
+    document.getElementById("btnCopy").onclick = () => {
+      const t = res.textContent;
+      if (!t.trim()) return show("❌ لا يوجد نص للنسخ");
+      navigator.clipboard.writeText(t);
+      show("✅ تم النسخ");
+    };
+
+    document.getElementById("btnDownload").onclick = () => {
+      const t = res.textContent;
+      if (!t.trim()) return show("❌ لا يوجد نص للتحميل");
+      const blob = new Blob([t], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cleaned.txt";
+      a.click();
+    };
+
+    document.getElementById("btnClear").onclick = () => {
+      txt.value = "";
+      res.textContent = "";
+      show("🗑️ تم المسح");
+    };
+
+    fileInput.onchange = function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          txt.value = e.target.result;
+          show("📂 تم تحميل الملف");
+        };
+        reader.readAsText(file);
+      }
+    };
+
+    txt.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        show("⛔ زر Enter معطل");
+      }
+    });
+
+    btnHelp.onclick = () => {
+      infoModal.style.display = "flex";
+    };
+    closeModal.onclick = () => {
+      infoModal.style.display = "none";
+    };
+    window.onclick = e => {
+      if (e.target === infoModal) infoModal.style.display = "none";
+    };
+  </script>
+</body>
+</html>
